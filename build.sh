@@ -31,14 +31,17 @@ PY
 
 "$BT/zipalign" -f 4 build/withdex.apk build/aligned.apk
 
-if [ ! -f build/debug.keystore ]; then
-  keytool -genkeypair -keystore build/debug.keystore -storepass android -keypass android \
+# Keep the same key between builds so a new APK installs over an old one.
+mkdir -p keystore
+if [ ! -f keystore/debug.keystore ]; then
+  keytool -genkeypair -keystore keystore/debug.keystore -storepass android -keypass android \
     -alias overlay -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Chess Overlay, O=Freebuff, C=ID" >/dev/null 2>&1
 fi
 
-"$BT/apksigner" sign --ks build/debug.keystore --ks-pass pass:android --key-pass pass:android \
-  --ks-key-alias overlay --out dist/chess-overlay.apk build/aligned.apk
+"$BT/apksigner" sign --ks keystore/debug.keystore --ks-pass pass:android --key-pass pass:android \
+  --ks-key-alias overlay --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+  --out dist/chess-overlay.apk build/aligned.apk
 "$BT/apksigner" verify --verbose dist/chess-overlay.apk | head -4
 "$BT/aapt2" dump badging dist/chess-overlay.apk | grep -E "^(package|sdkVersion|targetSdkVersion|application-label:|launchable-activity)"
 ls -la dist/chess-overlay.apk
