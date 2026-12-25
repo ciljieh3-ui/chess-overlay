@@ -1,0 +1,8 @@
+build/
+dist/
+libs/
+assets/
+*.apk
+*.idsig
+*.so
+*.onnx
